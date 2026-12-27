@@ -309,7 +309,7 @@ NSString *LCRunGuestExtension(NSDictionary *request, int argc, char *argv[], cha
     };
     NSDictionary *patchInfo = [NSDictionary dictionaryWithContentsOfFile:[bundlePath stringByAppendingPathComponent:@"LCAppExtension.plist"]];
     if (@available(iOS 27.0, *)) {
-        if ([patchInfo[@"segCountMismatch"] boolValue]) bypass_seg_count_check(load);
+        if ([patchInfo[@"segCountMismatch"] boolValue]) bypass_linkedit_checks(load);
         else load();
     } else {
         load();
@@ -430,7 +430,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     } else {
         tweakFolder = [docPath stringByAppendingPathComponent:@"Tweaks"];
     }
-    setenv("LC_GLOBAL_TWEAKS_FOLDER", tweakFolder.UTF8String, 1);
+    setenv("LC_TWEAKS_FOLDER_ROOT", tweakFolder.UTF8String, 1);
 
     // Update TweakLoader symlink
     NSString *tweakLoaderPath = [tweakFolder stringByAppendingPathComponent:@"TweakLoader.dylib"];
@@ -661,7 +661,7 @@ static NSString* invokeAppMain(NSString *selectedApp, NSString *selectedContaine
     BOOL is27up = false;
     if(@available(iOS 27, *)) { is27up = true; }
     if(is27up && [guestAppInfo[@"segCountMismatch"] boolValue]) {
-        bypass_seg_count_check(dlopenBlock);
+        bypass_linkedit_checks(dlopenBlock);
     } else {
         dlopenBlock();
     }
@@ -938,31 +938,43 @@ int LiveContainerMain(int argc, char *argv[]) {
         void* sideStoreHandle = dlopen("@executable_path/Frameworks/SideStoreSupport.framework/SideStoreSupport", RTLD_LAZY);
     }
 
-    if ([lcUserDefaults boolForKey:@"LCLoadTweaksToSelf"]) {
-        NSString *tweakFolder = nil;
-        if (isSharedBundle) {
-            NSURL *appGroupPath = [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:[LCSharedUtils appGroupID]];
-            tweakFolder = [appGroupPath.path stringByAppendingPathComponent:@"LiveContainer/Tweaks"];
-        } else {
-            NSString *docPath = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].lastObject.path;
-            tweakFolder = [docPath stringByAppendingPathComponent:@"Tweaks"];
+    BOOL loadTweakToItself = [lcUserDefaults boolForKey:@"LCLoadTweaksToSelfv2"];
+    // LCAddOnsEnabled is true by default
+    NSNumber* addOnsEnabledObj = [lcUserDefaults objectForKey:@"LCAddOnsEnabled"];
+    BOOL addOnsEnabled = (!addOnsEnabledObj || [addOnsEnabledObj boolValue]);
+    if (loadTweakToItself || addOnsEnabled) {
+        NSString *docPath = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].lastObject.path;
+        NSString *tweakFolder = [docPath stringByAppendingPathComponent:@"Tweaks"];
+        
+        NSString* addOnFolder = [tweakFolder stringByAppendingPathComponent:@"UIAddOns"];
+        
+        BOOL loadTweakLoader = true;
+
+        if(addOnsEnabled) {
+            NSArray<NSString *> *contents = [NSFileManager.defaultManager contentsOfDirectoryAtPath:addOnFolder error:nil];
+            if(contents && contents.count > 0) {
+                guestAppInfo = @{@"LCTweakFolder": @"UIAddOns"};
+            } else if (!loadTweakToItself) {
+                loadTweakLoader = false;
+            }
         }
-        setenv("LC_GLOBAL_TWEAKS_FOLDER", tweakFolder.UTF8String, 1);
+        
+        if (loadTweakLoader) {
+            setenv("LC_TWEAKS_FOLDER_ROOT", tweakFolder.UTF8String, 1);
 #if TARGET_OS_MACCATALYST || TARGET_OS_SIMULATOR
-        extern void DyldHookLoadableIntoProcess(void);
-        DyldHookLoadableIntoProcess();
+            extern void DyldHookLoadableIntoProcess(void);
+            DyldHookLoadableIntoProcess();
 #endif
-        dlopen("@executable_path/Frameworks/TweakLoader.dylib", RTLD_LAZY);
+            dlopen("@executable_path/Frameworks/TweakLoader.dylib", RTLD_LAZY);
+        }
+        
+        if (addOnsEnabled) {
+            NSNumber* sourceManagerEnabled = [lcUserDefaults objectForKey:@"LCAddOnEnabled.LCSourceManagerAddOn"];
+            if(!sourceManagerEnabled || [sourceManagerEnabled boolValue]) dlopen("@executable_path/Frameworks/LCSourceManagerAddOn.dylib", RTLD_LAZY);
+        }
     }
 
     int (*LiveContainerSwiftUIMain)(void) = dlsym(LiveContainerSwiftUIHandle, "main");
     return LiveContainerSwiftUIMain();
 
 }
-
-#ifdef DEBUG
-int callAppMain(int argc, char *argv[], char *envp[]) {
-    assert(appMain != NULL);
-    __attribute__((musttail)) return appMain(argc, argv, envp);
-}
-#endif
