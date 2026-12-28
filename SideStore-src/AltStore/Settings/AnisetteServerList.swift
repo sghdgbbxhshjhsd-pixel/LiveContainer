@@ -40,6 +40,12 @@ struct Server: Codable, Identifiable, Hashable {
     var name: String
     var address: String
 }
+enum AnisetteLatency: Equatable {
+    case testing
+    case online(Int)
+    case offline
+}
+
 final class AnisetteViewModel: ObservableObject {
     static let defaultSource = AnisetteServersManager.defaultSource
 
@@ -51,6 +57,8 @@ final class AnisetteViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
     @Published var isNoInternet: Bool = false
+    @Published var latencies: [String: AnisetteLatency] = [:]
+    private var latencyTask: Task<Void, Never>? = nil
 
     var hasHiddenItems: Bool {
         items.contains(where: \.isHidden)
@@ -70,6 +78,7 @@ final class AnisetteViewModel: ObservableObject {
             self.importedFileName = await AnisetteServersManager.shared.importedFileName
             if self.isOfflineMode || self.source == AnisetteViewModel.defaultSource {
                 self.items = await AnisetteServersManager.shared.loadLocalServers()
+                self.testLatencies()
             }
         }
     }
@@ -89,6 +98,7 @@ final class AnisetteViewModel: ObservableObject {
             let offline = await AnisetteServersManager.shared.loadLocalServers()
             self.items = offline
             self.errorMessage = nil
+            self.testLatencies()
             return .success(offline)
         }
 
@@ -109,6 +119,7 @@ final class AnisetteViewModel: ObservableObject {
             }
             self.errorMessage = nil
             self.items = merged
+            self.testLatencies()
             debugLog("AnisetteViewModel: Server list sync completed for sourceURL: \(self.source)")
             return .success(merged)
         } catch {
@@ -184,6 +195,49 @@ final class AnisetteViewModel: ObservableObject {
         self.importedFileName = nil
         self.source = AnisetteViewModel.defaultSource
         await fetchServers(forceRemote: true)
+    }
+
+
+    @MainActor
+    func testLatencies() {
+        latencyTask?.cancel()
+        let addresses = items.map(\.address)
+        for address in addresses { latencies[address] = .testing }
+        latencyTask = Task {
+            await withTaskGroup(of: (String, AnisetteLatency).self) { group in
+                for address in addresses {
+                    group.addTask {
+                        (address, await Self.probe(address))
+                    }
+                }
+                for await (address, result) in group {
+                    if Task.isCancelled { return }
+                    await MainActor.run { self.latencies[address] = result }
+                }
+            }
+        }
+    }
+
+    private static func probe(_ address: String) async -> AnisetteLatency {
+        guard let url = URL(string: address) else { return .offline }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 6
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 6
+        config.timeoutIntervalForResource = 6
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
+        let start = Date()
+        do {
+            let (_, response) = try await session.data(for: request)
+            guard response is HTTPURLResponse else { return .offline }
+            let ms = Int(Date().timeIntervalSince(start) * 1000)
+            return .online(ms)
+        } catch {
+            return .offline
+        }
     }
 
     func moveItems(from source: IndexSet, to destination: Int) {
@@ -361,6 +415,8 @@ struct AnisetteServersView: View {
                                 }
 
                                 Spacer()
+
+                                latencyBadge(for: item.address)
 
                                 if selectedServerURL == item.address {
                                     Image(systemName: "checkmark")
@@ -751,6 +807,33 @@ struct AnisetteServersView: View {
             await viewModel.fetchServers()
         }
     }
+    @ViewBuilder
+    private func latencyBadge(for address: String) -> some View {
+        switch viewModel.latencies[address] {
+        case .online(let ms):
+            HStack(spacing: 5) {
+                Circle().fill(Color.green).frame(width: 8, height: 8)
+                Text("\(ms) ms")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundColor(.secondary)
+            }
+        case .offline:
+            HStack(spacing: 5) {
+                Circle().fill(Color.red).frame(width: 8, height: 8)
+                Text("Offline")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+        default:
+            HStack(spacing: 5) {
+                Circle().fill(Color.gray.opacity(0.5)).frame(width: 8, height: 8)
+                Text("Testing...")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
 }
 
 
