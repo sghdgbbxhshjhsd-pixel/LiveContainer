@@ -53,6 +53,31 @@ public actor AnisetteServersManager {
 
     private init() {}
 
+    // Extra Mac-type servers not present in the official remote list.
+    // Merged into the local list (deduplicated by address) so they survive
+    // remote syncs; needs proper testing on device.
+    private static let extraDefaultServers: [AnisetteServerItem] = [
+        AnisetteServerItem(name: "StikStore (Mac)", address: "https://ani.stikstore.app"),
+        AnisetteServerItem(name: "StikStore 2 (Mac)", address: "https://ani2.stikstore.app"),
+        AnisetteServerItem(name: "StikStore 3 (Mac)", address: "https://ani3.stikstore.app"),
+        AnisetteServerItem(name: "iloader (Mac)", address: "https://ani.iloader.app"),
+    ]
+
+    private static func normalizedAddress(_ address: String) -> String {
+        var value = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        while value.hasSuffix("/") { value.removeLast() }
+        return value
+    }
+
+    private static func mergingExtraDefaults(into items: [AnisetteServerItem]) -> [AnisetteServerItem] {
+        var result = items
+        let existing = Set(items.map { normalizedAddress($0.address) })
+        for extra in extraDefaultServers where !existing.contains(normalizedAddress(extra.address)) {
+            result.append(extra)
+        }
+        return result
+    }
+
     // MARK: - Local Persistence & In-Memory Caching
 
     public func loadLocalServers() -> [AnisetteServerItem] {
@@ -72,7 +97,7 @@ public actor AnisetteServersManager {
 
         guard fileManager.fileExists(atPath: targetURL.path),
               let data = try? Data(contentsOf: targetURL) else {
-            return []
+            return isOfflineMode ? [] : Self.mergingExtraDefaults(into: [])
         }
 
         let decoder = Foundation.JSONDecoder()
@@ -87,6 +112,10 @@ public actor AnisetteServersManager {
                     items.append(AnisetteServerItem(name: name, address: address, isHidden: isHidden))
                 }
             }
+        }
+
+        if !isOfflineMode {
+            items = Self.mergingExtraDefaults(into: items)
         }
 
         inMemoryServersCache = items
@@ -254,7 +283,7 @@ public actor AnisetteServersManager {
             inMemoryServersCache = nil
             let sourceURL = UserDefaults.standard.menuAnisetteList.isEmpty ? AnisetteServersManager.defaultSource : UserDefaults.standard.menuAnisetteList
             let remoteServers = try await fetchRemoteServers(serverSource: sourceURL)
-            let rawItems = remoteServers.map { AnisetteServerItem(name: $0.name, address: $0.address, isHidden: false) }
+            let rawItems = Self.mergingExtraDefaults(into: remoteServers.map { AnisetteServerItem(name: $0.name, address: $0.address, isHidden: false) })
             saveLocalServers(rawItems)
             return rawItems
         }
@@ -366,6 +395,15 @@ public actor AnisetteServersManager {
         // 2. Append newly added remote servers
         for newRemote in remainingRemote {
             mergedItems.append(AnisetteServerItem(name: newRemote.name, address: newRemote.address, isHidden: false))
+        }
+
+        // 3. Keep extra Mac-type defaults the official list does not carry.
+        // Preserve the user's hidden/ordering preference if already present locally.
+        mergedItems = Self.mergingExtraDefaults(into: mergedItems)
+        for index in mergedItems.indices {
+            if let local = localItems.first(where: { Self.normalizedAddress($0.address) == Self.normalizedAddress(mergedItems[index].address) }) {
+                mergedItems[index].isHidden = local.isHidden
+            }
         }
 
         saveLocalServers(mergedItems)
