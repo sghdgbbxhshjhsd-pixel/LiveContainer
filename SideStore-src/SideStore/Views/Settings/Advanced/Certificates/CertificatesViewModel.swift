@@ -334,7 +334,7 @@ class CertificatesViewModel: ObservableObject {
             currentImportIndex += 1
             processNextImport()
         } catch ALTCertificateError.decryptionFailed {
-            self.errorMessage = "Incorrect password for " + pending.filename
+            self.errorMessage = "密码不正确：" + pending.filename
         } catch {
             self.showPasswordPromptForImport = false
             failedImportsList.append("\(pending.filename): \(error.localizedDescription)")
@@ -436,7 +436,7 @@ class CertificatesViewModel: ObservableObject {
             self.alertMessage = "Active signing certificate replaced successfully."
             self.showAlert    = true
         } catch {
-            self.errorMessage = "Failed to activate certificate: \(error.localizedDescription)"
+            self.errorMessage = "激活证书失败：\(error.localizedDescription)"
         }
     }
 
@@ -647,7 +647,7 @@ class CertificatesViewModel: ObservableObject {
             let signable = ALTCertificate(x509: cert, privateKey: key)
             saveLocalCertificate(signable)
             self.loadCertificates(presentingViewController: nil)
-            self.alertMessage = "Successfully added private key to certificate \(cert.name)."
+            self.alertMessage = "已成功为证书 \(cert.name) 添加私钥。"
             self.showAlert    = true
         } catch {
             self.errorMessage = error.localizedDescription
@@ -657,7 +657,7 @@ class CertificatesViewModel: ObservableObject {
     func clearPrivateKey(for cert: ALTX509Certificate) {
         CertificateManager.shared.saveX509Certificate(cert)
         self.loadCertificates(presentingViewController: nil)
-        self.alertMessage = "Successfully removed private key from certificate \(cert.name)."
+        self.alertMessage = "已成功移除证书 \(cert.name) 的私钥。"
         self.showAlert    = true
     }
     

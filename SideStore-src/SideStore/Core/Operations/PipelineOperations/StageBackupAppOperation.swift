@@ -36,7 +36,7 @@ final class StageBackupAppOperation: BasePipelineOperation<InstallAppOperationCo
         
         guard ALTApplication(fileURL: targetApp.fileURL) != nil else {
             debugLog("[StageBackupAppOperation] Error: ALTApplication invalid/not found at \(targetApp.fileURL.path)")
-            throw OperationError.missingAppBundle(reason: "Could not find application bundle for '\(targetApp.name)' at '\(targetApp.fileURL.lastPathComponent)'")
+            throw OperationError.missingAppBundle(reason: "未找到应用包：'\(targetApp.name)”，位置：'\(targetApp.fileURL.lastPathComponent)'")
         }
 
         self.setProgress(20)
@@ -46,7 +46,7 @@ final class StageBackupAppOperation: BasePipelineOperation<InstallAppOperationCo
 
         guard let sidebackupFileURL = Bundle.main.url(forResource: "SideBackup", withExtension: "ipa") else {
             debugLog("[StageBackupAppOperation] Error: SideBackup.ipa resource not found in main bundle")
-            throw OperationError.invalidParameters("Resource 'SideBackup.ipa' could not be found in the main bundle.")
+            throw OperationError.invalidParameters("主包中找不到资源“SideBackup.ipa”。")
         }
         debugLog("[StageBackupAppOperation] Found SideBackup.ipa at \(sidebackupFileURL.path)")
 
@@ -57,7 +57,7 @@ final class StageBackupAppOperation: BasePipelineOperation<InstallAppOperationCo
         
         guard let sideBackupBundle = ALTApplication(fileURL: unzippedAppBundleURL) else {
             debugLog("[StageBackupAppOperation] Error: Failed to instantiate ALTApplication at \(unzippedAppBundleURL.path)")
-            throw OperationError.missingAppBundle(reason: "Unzipped bundle directory could not be located at '\(unzippedAppBundleURL.lastPathComponent)'")
+            throw OperationError.missingAppBundle(reason: "无法定位解压后的包目录：'\(unzippedAppBundleURL.lastPathComponent)'")
         }
 
         self.setProgress(70)
@@ -103,7 +103,7 @@ final class StageBackupAppOperation: BasePipelineOperation<InstallAppOperationCo
         self.setProgress(90)
         guard let updatedBundle = ALTApplication(fileURL: unzippedAppBundleURL) else {
             debugLog("[StageBackupAppOperation] Error: Failed to reload ALTApplication for staged backup app at \(unzippedAppBundleURL.path)")
-            throw OperationError.missingAppBundle(reason: "Failed to reload ALTApplication for staged backup app at '\(unzippedAppBundleURL.lastPathComponent)'")
+            throw OperationError.missingAppBundle(reason: "重新加载暂存备份应用的 ALTApplication 失败：'\(unzippedAppBundleURL.lastPathComponent)'")
         }
         context.targetAppBundle = updatedBundle
         debugLog("[StageBackupAppOperation] Successfully set context.appBundle to staged SideBackup app ('\(updatedBundle.bundleIdentifier)')")

@@ -47,7 +47,7 @@ final class InstallAppOperation: BasePipelineOperation<InstallAppOperationContex
 
         #if !targetEnvironment(simulator)
         guard resignedAppBundle.provisioningProfile != nil else {
-            throw OperationError.missingProvisioningProfile(reason: "Resigned app bundle '\(resignedAppBundle.bundleIdentifier)' is missing its embedded provisioning profile.")
+            throw OperationError.missingProvisioningProfile(reason: "重签应用包“\(resignedAppBundle.bundleIdentifier)”缺少内嵌描述文件。")
         }
         #endif
 

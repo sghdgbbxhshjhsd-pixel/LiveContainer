@@ -148,7 +148,7 @@ enum PKCS12Error: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidStructure: return "Invalid PKCS#12 structure."
+        case .invalidStructure: return "PKCS#12 结构无效。"
         case .unsupportedFormat: return "Unsupported PKCS#12 format or encryption algorithm."
         case .authenticationFailed: return "The PKCS#12 password is incorrect or the file is damaged."
         case .noMatchingIdentity: return "No certificate matches a supported private key in the PKCS#12 file."

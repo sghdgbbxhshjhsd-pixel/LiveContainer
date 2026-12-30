@@ -167,7 +167,7 @@ struct BackupAndRestoreView: View {
         .alert(alertTitle, isPresented: $showingMessageAlert) {
             SwiftUI.Button("OK", role: .cancel) {}
         } message: {
-            Text(alertMessage)
+            Text(NSLocalizedString(alertMessage, comment: ""))
         }
         .sheet(isPresented: Binding<Bool>(
             get: { exportFileURL != nil },
@@ -239,7 +239,7 @@ struct BackupAndRestoreView: View {
                 self.importedAccount = account
                 
                 if let pass = account.password, !pass.isEmpty {
-                    showAlert(title: "Account Imported", message: "Account \(account.email) imported successfully!")
+                    showAlert(title: "Account Imported", message: "帐户 \(account.email) 导入成功！")
                 } else {
                     self.applePasswordInput = ""
                     self.showingApplePasswordAlert = true
@@ -253,7 +253,7 @@ struct BackupAndRestoreView: View {
     private func performAppleSignIn() {
         guard let account = importedAccount, !applePasswordInput.isEmpty else { return }
         AuthManager.shared.password = applePasswordInput
-        showAlert(title: "Account Imported", message: "Account \(account.email) imported successfully!")
+        showAlert(title: "Account Imported", message: "帐户 \(account.email) 导入成功！")
     }
 
     private func showAlert(title: String, message: String) {

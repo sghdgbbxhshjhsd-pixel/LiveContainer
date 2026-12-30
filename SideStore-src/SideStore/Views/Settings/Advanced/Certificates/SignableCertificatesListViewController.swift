@@ -219,13 +219,13 @@ final class SignableCertificatesListViewController: UITableViewController {
             
             cell.textLabel?.numberOfLines = 0
             cell.textLabel?.text = """
-            \(certName) [Machine: \(machineName)]\(isCurrent ? " (Current)" : "")
-            Serial: \(cert.serialNumber)
-            ID: \(cert.identifier ?? "N/A")
-            Type: \(typeStr)
-            Validity: \(validityStr)
-            Requester: \(cert.requesterEmail ?? "N/A")
-            Keys: public + private
+            \(certName) [机器：\(machineName)]\(isCurrent ? "（当前）" : "")
+            序列号：\(cert.serialNumber)
+            ID：\(cert.identifier ?? "N/A")
+            类型：\(typeStr)
+            有效期：\(validityStr)
+            请求者：\(cert.requesterEmail ?? "N/A")
+            密钥：公钥 + 私钥
             """
             cell.textLabel?.textColor = .white
             cell.textLabel?.font = .systemFont(ofSize: 12, weight: .regular)

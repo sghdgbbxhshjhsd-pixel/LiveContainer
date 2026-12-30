@@ -8,7 +8,7 @@
 			<key>Type</key>
 			<string>PSToggleSwitchSpecifier</string>
 			<key>Title</key>
-			<string>Enable Add-Ons</string>
+			<string>启用插件</string>
 			<key>Key</key>
 			<string>LCAddOnsEnabled</string>
 			<key>DefaultValue</key>
@@ -18,7 +18,7 @@
 			<key>Type</key>
 			<string>PSToggleSwitchSpecifier</string>
 			<key>Title</key>
-			<string>Wait For Debugger</string>
+			<string>等待调试器</string>
 			<key>Key</key>
 			<string>LCWaitForDebugger</string>
 			<key>DefaultValue</key>

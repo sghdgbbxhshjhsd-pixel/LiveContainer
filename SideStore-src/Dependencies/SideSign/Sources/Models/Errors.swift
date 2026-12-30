@@ -41,9 +41,9 @@ public enum DeveloperPortalError: Error, LocalizedError, Sendable {
         switch self {
         case .unknown(let cause):                               return cause ?? "An unknown error occurred."
         case .invalidParameters(let cause):                     return "The provided parameters are invalid: \(cause)"
-        case .incorrectCredentials(let cause):                  return cause ?? "Your Apple ID or password is incorrect."
+        case .incorrectCredentials(let cause):                  return cause ?? "你的 Apple ID 或密码不正确。"
         case .noTeams:                                          return "You are not a member of any development teams."
-        case .appSpecificPasswordRequired(let cause):           return cause ?? "An app-specific password is required. You can create one at appleid.apple.com."
+        case .appSpecificPasswordRequired(let cause):           return cause ?? "需要使用 App 专用密码。你可以在 appleid.apple.com 创建。"
         case .invalidDeviceID(let id):                          return "This device's UDID is invalid: \(id)"
         case .deviceAlreadyRegistered(let cause):               return "This device is already registered: \(cause)"
         case .invalidCertificateRequest(let cause):             return "The certificate request is invalid: \(cause)"
@@ -59,13 +59,13 @@ public enum DeveloperPortalError: Error, LocalizedError, Sendable {
         case .provisioningProfileDoesNotExist(let id):          return "There is no provisioning profile with identifier '\(id)' on this team."
         case .requiresTwoFactorAuthentication:                  return "This account requires signing in with two-factor authentication."
         case .userCancelled:                                    return "The operation was cancelled by the user."
-        case .incorrectVerificationCode(let cause):             return cause ?? "Incorrect verification code."
+        case .incorrectVerificationCode(let cause):             return cause ?? "验证码不正确。"
         case .tooManyAttempts(let cause):                       return cause
         case .authenticationHandshakeFailed(let cause):         return "Authentication handshake failed: \(cause)"
         case .invalidAnisetteData(let cause):                   return "Invalid anisette data: \(cause)"
         case .tooManyCertificates(let cause):                   return "Maximum number of certificates reached: \(cause)"
         case .accountRepairRequired(_, let message):            return message.isEmpty ? Constants.defaultAccountRepairMessage : message
-        case .invalid2FAResponse(let cause):                    return cause ?? "Invalid two-factor authentication response."
+        case .invalid2FAResponse(let cause):                    return cause ?? "双重认证响应无效。"
         }
     }
 }
@@ -104,7 +104,7 @@ public enum SignerError: Error, LocalizedError, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .unknown(let cause):                               return cause ?? "An unknown error occurred during signing."
+        case .unknown(let cause):                               return cause ?? "签名期间发生未知错误。"
         case .invalidApp(let cause):                            return "The app is invalid: \(cause)"
         case .missingAppBundle(let path):                       return "The provided path does not contain an app bundle: \(path)"
         case .missingInfoPlist(let path):                       return "The provided app is missing its Info.plist: \(path)"

@@ -22,7 +22,7 @@ enum BackupEncryptionError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidPassword:
-            return "Invalid password."
+            return "密码无效。"
         case .decryptionFailed:
             return "Incorrect password or corrupted backup file."
         case .exportPasswordMatchesApplePassword:
@@ -68,7 +68,7 @@ class ImportExport {
               let activeCert = CertificateManager.shared.activeCertificate,
               let identifier = AnisetteConfigManager.shared.anisetteIdentifier,
               let adiPB = AnisetteConfigManager.shared.anisetteAdiBlob else {
-            throw OperationError.invalidParameters("Account or signing data is missing.")
+            throw OperationError.invalidParameters("缺少帐户或签名数据。")
         }
         
         if let applePass = AuthManager.shared.password, password == applePass {
@@ -88,13 +88,13 @@ class ImportExport {
         var salt = Data(count: 16)
         let result = salt.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, 16, $0.baseAddress!) }
         guard result == errSecSuccess else {
-            throw OperationError.invalidParameters("Failed to generate random salt.")
+            throw OperationError.invalidParameters("生成随机盐失败。")
         }
         
         let key = deriveKey(password: password, salt: salt)
         let sealedBox = try AES.GCM.seal(jsonData, using: key)
         guard let combinedData = sealedBox.combined else {
-            throw OperationError.invalidParameters("Encryption payload failed.")
+            throw OperationError.invalidParameters("加密数据失败。")
         }
         
         var finalData = Data()
@@ -192,7 +192,7 @@ class ImportExport {
         } else if documentPickerURL.pathExtension.lowercased() == "zip" {
             try fileManager.unzipArchive(at: documentPickerURL, to: backupURL)
         } else {
-            throw OperationError.invalidParameters("Unsupported backup format: \(documentPickerURL.lastPathComponent)")
+            throw OperationError.invalidParameters("不支持的备份格式：\(documentPickerURL.lastPathComponent)")
         }
     }
     

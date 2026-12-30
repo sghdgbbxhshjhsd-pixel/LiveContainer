@@ -59,7 +59,7 @@ public final class TVWebFileTransferManager: @unchecked Sendable {
 
         DispatchQueue.main.async{
             let alert = UIAlertController(
-                title: title,
+                title: NSLocalizedString(title, comment: ""),
                 message: String(format: NSLocalizedString("Open this URL on your iPhone, iPad, or Mac on the same Wi-Fi network to upload:\n\n%@", comment: ""), serverURL),
                 preferredStyle: .alert
             )
@@ -90,7 +90,7 @@ public final class TVWebFileTransferManager: @unchecked Sendable {
 
         DispatchQueue.main.async {
             let alert = UIAlertController(
-                title: title,
+                title: NSLocalizedString(title, comment: ""),
                 message: String(format: NSLocalizedString("Open this URL on your iPhone, iPad, or Mac on the same Wi-Fi network to download '%@':\n\n%@", comment: ""), fileURL.lastPathComponent, serverURL),
                 preferredStyle: .alert
             )

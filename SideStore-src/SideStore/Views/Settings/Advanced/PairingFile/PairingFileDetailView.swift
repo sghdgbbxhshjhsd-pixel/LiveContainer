@@ -163,7 +163,7 @@ struct PairingFileDetailView: View {
     private var xmlContentSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(isEditing ? "EDIT RAW XML" : "RAW XML CONTENT")
+                Text(isEditing ? NSLocalizedString("EDIT RAW XML", comment: "") : NSLocalizedString("RAW XML CONTENT", comment: ""))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(Color.white.opacity(0.6))
                 Spacer()
@@ -208,7 +208,7 @@ struct PairingFileDetailView: View {
 
     private func metadataRow(label: String, value: String, valueColor: Color = .white) -> some View {
         HStack {
-            Text(label)
+            Text(NSLocalizedString(label, comment: ""))
                 .font(.system(size: 15))
                 .foregroundColor(Color.white.opacity(0.7))
             Spacer()

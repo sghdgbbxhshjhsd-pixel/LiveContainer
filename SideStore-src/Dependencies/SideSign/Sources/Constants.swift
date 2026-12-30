@@ -37,8 +37,8 @@ public enum Constants {
         public static let userAgent               = "Xcode"
     }
 
-    public static let defaultAccountRepairMessage = "Your Apple ID requires account verification or terms agreement.\n" + 
-                                                    "Please sign in to developer.apple.com or appleid.apple.com."
+    public static let defaultAccountRepairMessage = "你的 Apple ID 需要帐户验证或同意条款。\n" + 
+                                                    "请登录 developer.apple.com 或 appleid.apple.com。"
 
     public enum URLs {
         private static let servicesBase             = "https://developerservices2.apple.com/services/\(Constants.DeveloperServices.protocolVersion)"

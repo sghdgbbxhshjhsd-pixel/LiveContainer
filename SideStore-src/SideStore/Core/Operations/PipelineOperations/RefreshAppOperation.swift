@@ -72,7 +72,7 @@ final class RefreshAppOperation: BasePipelineOperation<InstallAppOperationContex
         
         guard let mainApp = self.context.installedApp,
               let installedApp = dbContext.object(with: mainApp.objectID) as? InstalledApp else {
-            throw OperationError.invalidParameters("Could not find installed database record for '\(appBundle.name)'")
+            throw OperationError.invalidParameters("未找到已安装数据库记录：'\(appBundle.name)'")
         }
         installedApp.update(provisioningProfile: profiles.values.first!)
         

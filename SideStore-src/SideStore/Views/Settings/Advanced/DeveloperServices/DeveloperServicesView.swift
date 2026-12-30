@@ -175,7 +175,7 @@ struct DeveloperServicesView: View {
         .alert(isPresented: $viewModel.showErrorAlert) {
             Alert(
                 title: Text("Developer Portal Error"),
-                message: Text(viewModel.errorMessage ?? "An unknown error occurred."),
+                message: Text(NSLocalizedString(viewModel.errorMessage ?? "An unknown error occurred.", comment: "")),
                 dismissButton: .default(Text("OK"))
             )
         }
@@ -202,7 +202,7 @@ struct DeveloperServicesToastView: View {
         VStack {
             Spacer()
             if isShowing {
-                Text(message)
+                Text(NSLocalizedString(message, comment: ""))
                     .font(.subheadline)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)

@@ -61,7 +61,7 @@ final class VerifyCertificateOperation: BasePipelineOperation<InstallAppOperatio
                     throw OperationError.invalidParameters("VerifyCertificateOperation: installedApp is missing in context.")
                 }
                 guard let lastSigningCert = CertificateManager.shared.getSigningCertificate(for: installedApp) else {
-                    throw OperationError.invalidParameters("Could not locate signing certificate for '\(appName)'.")
+                    throw OperationError.invalidParameters("无法定位签名证书：'\(appName)'.")
                 }
                 
                 let result = await validateCertificate(lastSigningCert, portalCertificateSerials: portalCertificateSerials, signingCertificateSerial: signingCertificateSerial)
@@ -75,7 +75,7 @@ final class VerifyCertificateOperation: BasePipelineOperation<InstallAppOperatio
                 
                 let certType = self.context.overrideSigningCertificate != nil ? "Override" : "Active"
                 guard let target = self.context.targetSigningCertificate else {
-                    throw OperationError.invalidParameters("\(certType) certificate is missing.")
+                    throw OperationError.invalidParameters("\(certType) 证书缺失。")
                 }
                 
                 let result = await validateCertificate(target.x509, portalCertificateSerials: portalCertificateSerials, signingCertificateSerial: signingCertificateSerial)
@@ -195,7 +195,7 @@ final class VerifyCertificateOperation: BasePipelineOperation<InstallAppOperatio
             if isCustomCertActive {
                 throw OperationError.customCertificateRevoked(
                     appName: appName,
-                    activeTeam: activeTeamID ?? "Unknown Custom Team"
+                    activeTeam: activeTeamID ?? "未知自定义团队"
                 )
             }
             throw OperationError.certificateRevoked(appName: appName)
@@ -204,7 +204,7 @@ final class VerifyCertificateOperation: BasePipelineOperation<InstallAppOperatio
             if isCustomCertActive {
                 throw OperationError.customCertificateExpired(
                     appName: appName,
-                    activeTeam: activeTeamID ?? "Unknown Custom Team"
+                    activeTeam: activeTeamID ?? "未知自定义团队"
                 )
             }
             throw OperationError.certificateExpired(appName: appName)

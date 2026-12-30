@@ -501,11 +501,11 @@ final class AppManager: ObservableObject, @unchecked Sendable
             } while reader.goToNextFile()
 
             guard let data = plistData else {
-                throw OperationError.invalidApp(reason: "Archive missing valid Payload/*.app/Info.plist")
+                throw OperationError.invalidApp(reason: "归档中缺少有效的 Payload/*.app/Info.plist")
             }
             let parser = try InfoPlistParser(data: data)
             guard let bundleIdentifier = parser.bundleIdentifier, !bundleIdentifier.isEmpty else {
-                throw OperationError.invalidApp(reason: "Archive missing valid bundle identifier in Info.plist")
+                throw OperationError.invalidApp(reason: "归档的 Info.plist 中缺少有效的 Bundle ID")
             }
             let appName = parser.displayName ?? parser.bundleName ?? url.deletingPathExtension().lastPathComponent
             return (bundleIdentifier, appName)
@@ -513,7 +513,7 @@ final class AppManager: ObservableObject, @unchecked Sendable
         case .app:
             let parser = try InfoPlistParser(bundleURL: url)
             guard let bundleIdentifier = parser.bundleIdentifier, !bundleIdentifier.isEmpty else {
-                throw OperationError.invalidApp(reason: "Invalid Info.plist in app directory")
+                throw OperationError.invalidApp(reason: "应用目录中的 Info.plist 无效")
             }
             let appName = parser.displayName ?? parser.bundleName ?? url.lastPathComponent
             return (bundleIdentifier, appName)

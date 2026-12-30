@@ -1559,7 +1559,7 @@ private extension MyAppsViewController
                 toast = ToastView(error: error, opensLog: false)
                 break
             case .success:
-                toast = ToastView(text: "Import Backup successful for \(installedApp.name)",
+                toast = ToastView(text: "已成功导入 \(installedApp.name) 的备份",
                                   detailText: "Use 'Restore Backup' option to restore data from this imported backup")
             }
             DispatchQueue.main.async {

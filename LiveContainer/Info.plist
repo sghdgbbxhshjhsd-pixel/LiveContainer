@@ -81,9 +81,9 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NFCReaderUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -92,11 +92,11 @@
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_FC9F5ED42C8A._tcp</string>
@@ -150,63 +150,63 @@
 		<string>_dicom._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSCameraUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSContactsUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSFallDetectionUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSGKFriendListUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSHomeKitUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSIdentityUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSLocationUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSMotionUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSNearbyInteractionAllowOnceUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSNearbyInteractionUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSSensorKitUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSSiriUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>SBAppUsesLocalNotifications</key>
 	<integer>1</integer>
 	<key>UIApplicationSceneManifest</key>

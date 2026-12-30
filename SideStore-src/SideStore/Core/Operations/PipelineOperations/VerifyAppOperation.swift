@@ -79,7 +79,7 @@ final class VerifyAppOperation: BasePipelineOperation<InstallAppOperationContext
         }
         
         guard let ipaURL = context.ipaURL else {
-            throw OperationError.invalidParameters("Missing IPA URL for '\(appBundle.name)' in operation context")
+            throw OperationError.invalidParameters("缺少 IPA URL：'\(appBundle.name)”（操作上下文）")
         }
         self.setProgress(30)
                             
@@ -185,11 +185,11 @@ final class VerifyAppOperation: BasePipelineOperation<InstallAppOperationContext
             
         case .added:
             guard let installedApp = self.context.installedApp else {
-                throw OperationError.missingAppBundle(reason: "Could not locate installed app for '\(appBundle.name)' to verify added permissions.")
+                throw OperationError.missingAppBundle(reason: "无法定位已安装应用：'\(appBundle.name)”，无法验证新增权限。")
             }
             let installedAppURL = installedApp.fileURL
             guard let previousApp = ALTApplication(fileURL: installedAppURL) else {
-                throw OperationError.missingAppBundle(reason: "Could not locate installed bundle for '\(appBundle.name)' at '\(installedAppURL.lastPathComponent)'")
+                throw OperationError.missingAppBundle(reason: "无法定位已安装包：'\(appBundle.name)”，位置：'\(installedAppURL.lastPathComponent)'")
             }
             
             var previousEntitlements = Set(previousApp.entitlements.keys.map { ALTEntitlement(rawValue: $0) })

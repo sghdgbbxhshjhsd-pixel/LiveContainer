@@ -480,7 +480,7 @@ struct UserCustomizationsView: View {
         } message: {
             Text("Changing the Minimuxer backend requires restarting SideStore. If canceled, changes will not be saved.")
         }
-        .alert(pendingPreferIPAOngoing ? "Prefer Resigned IPA" : "Prefer App Bundle", isPresented: $showPreferIPAToggleAlert) {
+        .alert(Text(pendingPreferIPAOngoing ? NSLocalizedString("Prefer Resigned IPA", comment: "") : NSLocalizedString("Prefer App Bundle", comment: "")), isPresented: $showPreferIPAToggleAlert) {
             SwiftUI.Button("Switch") {
                 preferResignedIPA = pendingPreferIPAOngoing
                 UserDefaults.standard.preferResignedIPA = pendingPreferIPAOngoing

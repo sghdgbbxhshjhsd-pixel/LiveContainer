@@ -45,7 +45,7 @@ struct BundleResourceBrowserView: View {
     var body: some View {
         List {
             if filteredItems.isEmpty {
-                Text(items.isEmpty ? "Empty directory" : "No results")
+                Text(items.isEmpty ? NSLocalizedString("Empty directory", comment: "") : NSLocalizedString("No results", comment: ""))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             } else {
@@ -182,7 +182,7 @@ struct BundleItemRow: View {
                 Text(item.name)
                     .font(.subheadline)
                     .foregroundColor(.primary)
-                Text(subtitle)
+                Text(NSLocalizedString(subtitle, comment: ""))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -579,7 +579,7 @@ struct PlistResourceViewer: View {
                 InfoPlistContainerView(plist: dict, title: url.lastPathComponent)
             } else {
                 ScrollView {
-                    Text(rawText.isEmpty ? "Loading..." : rawText)
+                    Text(rawText.isEmpty ? NSLocalizedString("Loading...", comment: "") : rawText)
                         .font(.system(size: 12, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
@@ -599,7 +599,7 @@ struct PlistResourceViewer: View {
             } else {
                 rawText = (try? String(contentsOf: url, encoding: .utf8))
                     ?? (try? String(contentsOf: url, encoding: .isoLatin1))
-                    ?? "(Cannot decode file)"
+                    ?? "（无法解码文件）"
             }
         }
     }
@@ -651,7 +651,7 @@ struct ResourceTextViewer: View {
 
     var body: some View {
         ScrollView {
-            Text(content.isEmpty ? "Loading..." : content)
+            Text(content.isEmpty ? NSLocalizedString("Loading...", comment: "") : content)
                 .font(.system(size: 12, design: .monospaced))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
@@ -679,7 +679,7 @@ struct ResourceTextViewer: View {
             } else if let url = url {
                 content = (try? String(contentsOf: url, encoding: .utf8))
                     ?? (try? String(contentsOf: url, encoding: .isoLatin1))
-                    ?? "(Cannot decode file as text)"
+                    ?? "（无法将文件解码为文本）"
             }
         }
     }

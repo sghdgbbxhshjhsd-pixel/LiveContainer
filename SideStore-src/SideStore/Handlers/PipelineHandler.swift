@@ -181,10 +181,8 @@ final class PipelineHandler: PipelineExecutionHandler,
         await withCheckedContinuation { continuation in
             Task { @MainActor in
                 let alert = UIAlertController(
-                    title: "Finish Refresh",
-                    message: """
-                    To finish refreshing, SideStore must be moved to the background. To do this, you can either go to the Home Screen manually or by hitting Continue. Please reopen SideStore after doing this.
-                    """,
+                    title: NSLocalizedString("Finish Refresh", comment: ""),
+                    message: NSLocalizedString("To finish refreshing, SideStore must be moved to the background. To do this, you can either go to the Home Screen manually or by hitting Continue. Please reopen SideStore after doing this.", comment: ""),
                     preferredStyle: .alert
                 )
                 alert.addAction(UIAlertAction(title: NSLocalizedString("Continue", comment: ""), style: .default, handler: { _ in
@@ -358,7 +356,7 @@ final class PipelineHandler: PipelineExecutionHandler,
         let teamID = team.identifier
         guard !teamID.isEmpty else {
             debugLog("[PipelineHandler] resolveBundleIDOverride FAILED: teamID is empty")
-            throw OperationError.invalidParameters("Active developer team identifier is empty.")
+            throw OperationError.invalidParameters("当前开发者团队标识符为空。")
         }
         let cleanInitialID: String = {
             let trimmed = initialBundleID.trimmingCharacters(in: .whitespacesAndNewlines)

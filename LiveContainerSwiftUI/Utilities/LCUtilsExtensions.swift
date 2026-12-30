@@ -230,7 +230,7 @@ extension LCUtils {
                 return false
             }
             
-            onServerMessage?("Please make sure the VPN is connected if the server is not in your local network.")
+            onServerMessage?("如果服务器不在你的本地网络中，请确保 VPN 已连接。")
             
             do {
                 let launchJITUrlStr = "\(sideJITServerAddress)/\(deviceUDID)/\(Bundle.main.bundleIdentifier ?? "")"
@@ -243,7 +243,7 @@ extension LCUtils {
                 onServerMessage?(String(decoding: data, as: UTF8.self))
                 
             } catch {
-                onServerMessage?("Failed to contact SideJITServer: \(error)")
+                onServerMessage?("联系 SideJITServer 失败：\(error)")
             }
             
             return false
@@ -253,7 +253,7 @@ extension LCUtils {
                 JITStresmerEBAddress = "http://[fd00::]:9172"
             }
             
-            onServerMessage?("Please make sure the VPN is connected if the server is not in your local network.")
+            onServerMessage?("如果服务器不在你的本地网络中，请确保 VPN 已连接。")
             
             do {
                 
@@ -267,15 +267,15 @@ extension LCUtils {
                 let mountRequest = URLRequest(url: mountStatusUrl)
                 
                 // check mount status
-                onServerMessage?("Checking mount status...")
+                onServerMessage?("正在检查挂载状态…")
                 let (mountData, _) = try await session.data(for: mountRequest)
                 let mountResponseObj = try decoder.decode(JITStreamerEBMountResponse.self, from: mountData)
                 guard mountResponseObj.ok else {
-                    onServerMessage?(mountResponseObj.error ?? "Mounting failed with unknown error.")
+                    onServerMessage?(mountResponseObj.error ?? "挂载失败，发生未知错误。")
                     return false
                 }
                 if mountResponseObj.mounting {
-                    onServerMessage?("Your device is currently mounting the developer disk image. Leave your device on and connected. Once this finishes, you can run JitStreamer again.")
+                    onServerMessage?("你的设备正在挂载开发者磁盘映像。请保持设备开机并连接。完成后，你可以再次运行 JitStreamer。")
                     onServerMessage?("Check \(JITStresmerEBAddress)/mount_status for mounting status.")
                     if let mountStatusUrl = URL(string: "\(JITStresmerEBAddress)/mount_status") {
                         await UIApplication.shared.open(mountStatusUrl)
@@ -292,10 +292,10 @@ extension LCUtils {
                 
                 
             } catch {
-                onServerMessage?("Failed to contact JitStreamer-EB server: \(error)")
+                onServerMessage?("联系 JitStreamer-EB 服务器失败：\(error)")
             }
         } else if jitEnabler == .StosDebug || jitEnabler == .StosDebugLC {
-            guard let appName else { onServerMessage?("Unable to get App Name, Please try again."); return false }
+            guard let appName else { onServerMessage?("无法获取应用名称，请重试。"); return false }
             var launchURLStr = "stosdebug://enableJIT?bundleId=\(Bundle.main.bundleIdentifier!)&appName=\(appName)"
             
             if let script = script, !script.isEmpty {
@@ -339,7 +339,7 @@ extension LCUtils {
                     }
                 }
                 guard let freeScheme else {
-                    onServerMessage?("No free LiveContainer is available. Please either: \n(1)close one, \n(2)install a new one, \n(3)choose another method to enable JIT.")
+                    onServerMessage?("没有可用的空闲 LiveContainer。请：\n(1)关闭一个，\n(2)安装一个新的，\n(3)选择其他方法启用 JIT。")
                     return false
                 }
                 
@@ -400,7 +400,7 @@ extension LCUtils {
                     }
                 }
                 guard let freeScheme else {
-                    onServerMessage?("No free LiveContainer is available. Please either: \n(1)close one, \n(2)install a new one, \n(3)choose another method to enable JIT.")
+                    onServerMessage?("没有可用的空闲 LiveContainer。请：\n(1)关闭一个，\n(2)安装一个新的，\n(3)选择其他方法启用 JIT。")
                     return false
                 }
                 

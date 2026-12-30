@@ -378,7 +378,7 @@ public final class AnisetteDataManager: @unchecked Sendable {
 
         guard missingKeys.isEmpty else {
             throw DeveloperPortalError.invalidAnisetteData(
-                cause: "Missing required Anisette keys: \(missingKeys.joined(separator: ", "))"
+                cause: "缺少必需的 Anisette 键：\(missingKeys.joined(separator: ", "))"
             )
         }
 
@@ -556,7 +556,7 @@ public final class AnisetteDataManager: @unchecked Sendable {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResp = response as? HTTPURLResponse, httpResp.isSuccess else {
             let status = (response as? HTTPURLResponse)?.safeStatusCode ?? -1
-            throw AnisetteError.serverListFetchFailed("Server returned HTTP \(status)")
+            throw AnisetteError.serverListFetchFailed("服务器返回 HTTP \(status)")
         }
 
         let decoder = JSONDecoder()
@@ -570,7 +570,7 @@ public final class AnisetteDataManager: @unchecked Sendable {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResp = response as? HTTPURLResponse, httpResp.isSuccess else {
             let status = (response as? HTTPURLResponse)?.safeStatusCode ?? -1
-            throw AnisetteError.downloadFailed("Server list request failed with HTTP \(status)")
+            throw AnisetteError.downloadFailed("服务器列表请求失败，HTTP \(status)")
         }
 
         let decoder = JSONDecoder()
@@ -604,7 +604,7 @@ public final class AnisetteDataManager: @unchecked Sendable {
         let (odaData, odaResp) = try await URLSession.shared.data(for: odaReq)
         guard let httpOdaResp = odaResp as? HTTPURLResponse, httpOdaResp.isSuccess else {
             let status = (odaResp as? HTTPURLResponse)?.safeStatusCode ?? -1
-            throw AnisetteError.downloadFailed("ODA metadata request failed with HTTP \(status)")
+            throw AnisetteError.downloadFailed("ODA 元数据请求失败，HTTP \(status)")
         }
         return try JSONDecoder().decode(ODAInfo.self, from: odaData)
     }
@@ -661,14 +661,14 @@ public final class AnisetteDataManager: @unchecked Sendable {
             return decoded
         }
         guard let urlStr = oda.url, let downloadURL = URL(string: urlStr) else {
-            throw AnisetteError.downloadFailed("No valid URL or Base64 payload in ODA configuration.")
+            throw AnisetteError.downloadFailed("ODA 配置中没有有效的 URL 或 Base64 数据。")
         }
         var request = URLRequest(url: downloadURL)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         let (downloadedData, response) = try await URLSession.shared.data(for: request)
         guard let httpResp = response as? HTTPURLResponse, httpResp.isSuccess else {
             let status = (response as? HTTPURLResponse)?.safeStatusCode ?? -1
-            throw AnisetteError.downloadFailed("Package download failed with HTTP \(status)")
+            throw AnisetteError.downloadFailed("软件包下载失败，HTTP \(status)")
         }
         if let rawString = String(data: downloadedData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
            let decoded = Data(base64Encoded: rawString, options: .ignoreUnknownCharacters) {
@@ -708,7 +708,7 @@ public final class AnisetteDataManager: @unchecked Sendable {
             return provider
         }
 
-        throw AnisetteError.providerNotReady("ADI shared libraries missing locally at: \(libDir.path)")
+        throw AnisetteError.providerNotReady("本地缺少 ADI 共享库：\(libDir.path)")
     }
 
     private func computeSHA256(data: Data) -> String {

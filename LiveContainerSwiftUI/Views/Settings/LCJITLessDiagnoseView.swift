@@ -18,7 +18,7 @@ struct LCEntitlementView : View {
     @State var isBundleIdCorrect = false
     @State var appGroup = false
     
-    @State var entitlementContent = "Failed to Load Entitlement."
+    @State var entitlementContent = "加载权限失败。"
     
     var body: some View {
         if loaded {
@@ -113,7 +113,7 @@ struct LCEntitlementView : View {
         }
 
         guard let entitlementXML = getExecutableEntitlementXML(executablePath) else {
-            entitlementContent = "Failed to load entitlement."
+            entitlementContent = "加载权限失败。"
             return
         }
         entitlementContent = entitlementXML
@@ -351,7 +351,7 @@ struct LCJITLessDiagnoseView : View {
         
         let task = SecTaskCreateFromSelf(nil)
         guard let value = SecTaskCopyValueForEntitlement(task, "com.apple.developer.team-identifier" as CFString, nil), let teamId = value.takeRetainedValue() as? String else {
-            errorInfo = "Failed to read com.apple.developer.team-identifier"
+            errorInfo = "读取 com.apple.developer.team-identifier 失败"
             errorShow = true
             return
         }

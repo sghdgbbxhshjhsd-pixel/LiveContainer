@@ -102,7 +102,7 @@ public struct StorageExplorerView: View {
                    !seenGroupPaths.contains(groupURL.path) {
                     seenGroupPaths.insert(groupURL.path)
                     locs.append(StorageLocation(
-                        name: "App Group Container (\(groupID))",
+                        name: "App 群组容器（\(groupID)）",
                         subtitle: groupURL.path,
                         iconName: "shippingbox",
                         url: groupURL

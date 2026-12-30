@@ -128,9 +128,9 @@ final class AnisetteViewModel: ObservableObject {
             if !isOnline {
                 msg = "No Internet Connection. Please check your Wi-Fi or cellular network."
             } else if let urlErr = error as? URLError, urlErr.code == .timedOut {
-                msg = "Connection timed out (5s limit) while reaching '\(self.source)'."
+                msg = "连接“\(self.source)”超时（5 秒上限）。"
             } else {
-                msg = "Failed to fetch catalog from '\(self.source)': \(error.localizedDescription)"
+                msg = "从“\(self.source)”获取目录失败：\(error.localizedDescription)"
             }
 
             self.isNoInternet = !isOnline
@@ -154,7 +154,7 @@ final class AnisetteViewModel: ObservableObject {
             self.importedFileName = filename
             debugLog("AnisetteViewModel: Imported servers from data: \(filename)")
         } catch {
-            self.errorMessage = "Failed to import file: \(error.localizedDescription)"
+            self.errorMessage = "导入文件失败：\(error.localizedDescription)"
             debugLog("AnisetteViewModel: Import error: \(error)")
         }
     }
@@ -183,7 +183,7 @@ final class AnisetteViewModel: ObservableObject {
             self.items = resetItems
             debugLog("AnisetteViewModel: Reset catalog to original uncustomized state.")
         } catch {
-            self.errorMessage = "Failed to reset: \(error.localizedDescription)"
+            self.errorMessage = "重置失败：\(error.localizedDescription)"
             debugLog("AnisetteViewModel: Reset error: \(error)")
         }
     }
@@ -347,11 +347,11 @@ struct AnisetteServersView: View {
                                 .foregroundColor(.orange)
                                 .padding(.top, 4)
 
-                            Text(viewModel.isNoInternet ? "No Internet Connection" : "Could Not Reach Servers")
+                            Text(viewModel.isNoInternet ? NSLocalizedString("No Internet Connection", comment: "") : NSLocalizedString("Could Not Reach Servers", comment: ""))
                                 .font(.headline)
                                 .foregroundColor(.primary)
 
-                            Text(viewModel.errorMessage ?? "No servers available.")
+                            Text(NSLocalizedString(viewModel.errorMessage ?? "No servers available.", comment: ""))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
@@ -764,7 +764,7 @@ struct AnisetteServersView: View {
                         pendingImportName = url.lastPathComponent
                         showingImportAlert = true
                     } catch {
-                        viewModel.errorMessage = "Failed to read file: \(error.localizedDescription)"
+                        viewModel.errorMessage = "读取文件失败：\(error.localizedDescription)"
                     }
                 }
             case .failure(let error):

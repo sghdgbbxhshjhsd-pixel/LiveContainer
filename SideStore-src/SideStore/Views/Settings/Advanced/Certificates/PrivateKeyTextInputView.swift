@@ -26,7 +26,7 @@ struct PrivateKeyTextInputView: View {
         NavigationView {
             VStack(spacing: 12) {
                 if let errorMessage {
-                    Text(errorMessage)
+                    Text(NSLocalizedString(errorMessage, comment: ""))
                         .foregroundColor(.red)
                         .font(.caption)
                         .padding(.horizontal)
@@ -67,7 +67,7 @@ struct PrivateKeyTextInputView: View {
                                     isEditing = false
                                     errorMessage = nil
                                 } catch {
-                                    errorMessage = "Failed to read file: \(error.localizedDescription)"
+                                    errorMessage = "读取文件失败：\(error.localizedDescription)"
                                 }
                             }
                         }
@@ -138,11 +138,11 @@ struct PrivateKeyTextInputView: View {
                             isEditing = false
                             errorMessage = nil
                         } catch {
-                            errorMessage = "Failed to read file: \(error.localizedDescription)"
+                            errorMessage = "读取文件失败：\(error.localizedDescription)"
                         }
                     }
                 case .failure(let error):
-                    errorMessage = "Failed to select file: \(error.localizedDescription)"
+                    errorMessage = "选择文件失败：\(error.localizedDescription)"
                 }
             }
             #endif

@@ -363,7 +363,7 @@ struct ConnectionConfigView: View {
         )
 
         return HStack {
-            Text(label)
+            Text(NSLocalizedString(label, comment: ""))
                 .foregroundColor(editable ? .primary : .gray)
             Spacer()
             TextField(label, text: proxy)

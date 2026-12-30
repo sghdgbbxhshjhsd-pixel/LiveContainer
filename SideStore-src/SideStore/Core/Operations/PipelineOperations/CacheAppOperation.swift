@@ -36,7 +36,7 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
     @discardableResult
     static func cachePayload(for bundleURL: URL) throws -> (signature: String, targetFileURL: URL) {
         guard let signature = AppBundleFingerprint.compute(for: bundleURL) else {
-            throw OperationError.invalidApp(reason: "Failed to compute app bundle fingerprint for '\(bundleURL.lastPathComponent)'")
+            throw OperationError.invalidApp(reason: "计算应用包指纹失败：'\(bundleURL.lastPathComponent)'")
         }
 
         let targetFileURL = InstalledApp.payloadURL(forSignature: signature)

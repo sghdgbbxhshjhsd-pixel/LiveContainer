@@ -133,7 +133,7 @@ struct CodeResourcesViewer: View {
                 } else {
                     Section(header: Text("Sealed Files (\(filteredEntries.count))")) {
                         if filteredEntries.isEmpty {
-                            Text(entries.isEmpty ? "No sealed files found" : "No files matching '\(searchQuery)'")
+                            Text(entries.isEmpty ? NSLocalizedString("No sealed files found", comment: "") : "没有与“\(searchQuery)”匹配的文件")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         } else {

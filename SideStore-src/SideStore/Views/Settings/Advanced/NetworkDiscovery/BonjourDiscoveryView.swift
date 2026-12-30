@@ -823,7 +823,7 @@ struct ServiceDetailView: View {
             Text("Resolution Failed")
                 .font(.headline)
                 .foregroundColor(.secondary)
-            Text(message)
+            Text(NSLocalizedString(message, comment: ""))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -875,7 +875,7 @@ struct ServiceDetailView: View {
                     }
                     
                     HStack(spacing: 8) {
-                        Text(resolved.type.contains("_tcp") ? "TCP" : "UDP")
+                        Text(resolved.type.contains("_tcp") ? NSLocalizedString("TCP", comment: "") : NSLocalizedString("UDP", comment: ""))
                             .font(.system(size: 11, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
                             .padding(.horizontal, 8)
@@ -1120,7 +1120,7 @@ private struct DetailRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                Text(label)
+                Text(NSLocalizedString(label, comment: ""))
                     .font(.caption)
                     .foregroundColor(.secondary)
                 if let tag = tag, !tag.isEmpty {

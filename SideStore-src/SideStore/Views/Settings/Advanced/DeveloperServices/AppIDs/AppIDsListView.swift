@@ -44,7 +44,7 @@ struct AppIDsListView: View {
                         }
                         .padding(.vertical, 8)
                     } else {
-                        Text(searchText.isEmpty ? "No App IDs registered on Developer Portal." : "No matching App IDs found.")
+                        Text(searchText.isEmpty ? NSLocalizedString("No App IDs registered on Developer Portal.", comment: "") : NSLocalizedString("No matching App IDs found.", comment: ""))
                             .foregroundColor(.secondary)
                             .font(.subheadline)
                     }
@@ -162,8 +162,8 @@ struct AppIDsListView: View {
         }
         .alert(isPresented: $showDeleteConfirmation) {
             Alert(
-                title: Text(viewModel.isPaidAccount ? "Delete App ID?" : "Warning: Delete App ID?"),
-                message: Text(deleteAlertMessage),
+                title: Text(viewModel.isPaidAccount ? NSLocalizedString("Delete App ID?", comment: "") : NSLocalizedString("Warning: Delete App ID?", comment: "")),
+                message: Text(NSLocalizedString(deleteAlertMessage, comment: "")),
                 primaryButton: .destructive(Text("Delete")) {
                     if let target = appIDToDelete {
                         Task {
@@ -179,23 +179,23 @@ struct AppIDsListView: View {
 
     private var deleteAlertMessage: String {
         guard let appID = appIDToDelete else { return "" }
-        let name = appID.name.isEmpty ? "this App ID" : "'\(appID.name)'"
+        let name = appID.name.isEmpty ? "此 App ID" : "“\(appID.name)”"
         let bundleID = appID.bundleIdentifier.isEmpty ? "" : " (\(appID.bundleIdentifier))"
 
         if viewModel.isPaidAccount {
-            return "Are you sure you want to delete \(name)\(bundleID)? This will also remove any associated provisioning profiles."
+            return "确定要删除 \(name)\(bundleID) 吗？这也会移除所有关联的描述文件。"
         }
 
-        var expiryNotice = "until it expires automatically after the remaining days of its usual 7-day validity."
+        var expiryNotice = "直至其通常 7 天有效期的剩余天数结束并自动过期。"
         if let expiration = appID.expirationDate {
             let calendar = Calendar.current
             let components = calendar.dateComponents([.day], from: Date(), to: expiration)
             if let days = components.day, days > 0 {
-                expiryNotice = "until it expires automatically in \(days) day\(days == 1 ? "" : "s") (from its usual 7-day validity)."
+                expiryNotice = "直至 \(days) 天后自动过期（按其通常 7 天有效期计）。"
             }
         }
 
-        return "Warning: Deleting \(name)\(bundleID) does not free up an App ID slot.\n\nThis App ID will become reserved and will not be available for use \(expiryNotice)\n\nAre you sure you want to delete it?"
+        return "警告：删除 \(name)\(bundleID) 并不会释放 App ID 名额。\n\n此 App ID 将被保留且无法使用，\(expiryNotice)\n\n确定要删除它吗？"
     }
 
     private func formatDate(_ date: Date) -> String {

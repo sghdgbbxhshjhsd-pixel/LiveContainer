@@ -365,7 +365,7 @@ extension LCAppListViewController {
                     installUrl = resolvedURL
                     didStartAccessing = resolvedURL.startAccessingSecurityScopedResource()
                 } catch {
-                    showError("Failed to resolve shared IPA bookmark: \(error.localizedDescription)")
+                    showError("解析共享 IPA 书签失败：\(error.localizedDescription)")
                     return
                 }
             }

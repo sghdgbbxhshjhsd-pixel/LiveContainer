@@ -119,7 +119,7 @@ struct CertificatesView: View {
         .alert("Error", isPresented: $viewModel.showErrorAlert) {
             SwiftUI.Button("OK", role: .cancel) { viewModel.errorMessage = nil }
         } message: {
-            Text(viewModel.errorMessage ?? "An unknown error occurred.")
+            Text(NSLocalizedString(viewModel.errorMessage ?? "An unknown error occurred.", comment: ""))
         }
         .sheet(isPresented: $showCreateSheet) {
             CreateCertificateSheetView(
@@ -152,7 +152,7 @@ struct CertificatesView: View {
         .alert("Success", isPresented: $viewModel.showAlert) {
             SwiftUI.Button("OK", role: .cancel) { viewModel.alertMessage = nil }
         } message: {
-            Text(viewModel.alertMessage ?? "")
+            Text(NSLocalizedString(viewModel.alertMessage ?? "", comment: ""))
         }
         .alert("Import Summary", isPresented: $viewModel.showImportSummary) {
             if viewModel.importFailedCount > 0 {
@@ -166,7 +166,7 @@ struct CertificatesView: View {
                 SwiftUI.Button("OK", role: .cancel) {}
             }
         } message: {
-            Text(viewModel.importSummaryMessage)
+            Text(NSLocalizedString(viewModel.importSummaryMessage, comment: ""))
         }
         .sheet(isPresented: $viewModel.showFailuresAlert) {
             NavigationView {
@@ -232,13 +232,13 @@ struct CertificatesView: View {
                         do {
                             viewModel.importPrivateKey(data: try Data(contentsOf: url), for: cert)
                         } catch {
-                            viewModel.errorMessage = "Failed to read private key: " + error.localizedDescription
+                            viewModel.errorMessage = "读取私钥失败：" + error.localizedDescription
                         }
                     }
                 }
             case .failure(let error):
-                let type = fileImportMode == .certificate ? "files" : "private key"
-                viewModel.errorMessage = "Failed to select \(type): " + error.localizedDescription
+                let type = fileImportMode == .certificate ? "文件" : "私钥"
+                viewModel.errorMessage = "选择\(type)失败：" + error.localizedDescription
             }
         }
         #endif
@@ -336,7 +336,7 @@ struct CertificatesView: View {
                 let data = try Data(contentsOf: fileURL)
                 viewModel.importPrivateKey(data: data, for: cert)
             } catch {
-                viewModel.errorMessage = "Failed to read private key: " + error.localizedDescription
+                viewModel.errorMessage = "读取私钥失败：" + error.localizedDescription
             }
             certificateToAddKeyFor = nil
         }

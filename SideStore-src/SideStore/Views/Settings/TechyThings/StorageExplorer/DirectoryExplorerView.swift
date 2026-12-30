@@ -172,8 +172,8 @@ public struct DirectoryExplorerView: View {
             let count = vm.selectedURLs.count
             let input = vm.renameInput
             return Alert(
-                title: Text(count == 1 ? "Rename Item" : "Bulk Rename \(count) Items"),
-                message: Text(count == 1 ? "Enter a new name:" : "Enter a base name (items will be renamed Name_1, Name_2...):"),
+                title: Text(count == 1 ? NSLocalizedString("Rename Item", comment: "") : "批量重命名 \(count) 项"),
+                message: Text(count == 1 ? NSLocalizedString("Enter a new name:", comment: "") : NSLocalizedString("Enter a base name (items will be renamed Name_1, Name_2...):", comment: "")),
                 primaryButton: .default(Text("Rename")) {
                     vm.bulkRenameSelected(to: input)
                 },
@@ -193,7 +193,7 @@ public struct DirectoryExplorerView: View {
         case .error(let message):
             return Alert(
                 title: Text("Storage Explorer Error"),
-                message: Text(message),
+                message: Text(NSLocalizedString(message, comment: "")),
                 dismissButton: .default(Text("OK"))
             )
         }

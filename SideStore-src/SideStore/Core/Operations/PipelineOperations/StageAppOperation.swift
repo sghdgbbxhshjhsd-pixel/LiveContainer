@@ -65,7 +65,7 @@ final class StageAppOperation: BasePipelineOperation<InstallAppOperationContext,
         debugLog("[StageAppOperation] Successfully copied app bundle to destination.")
         
         guard let stagedAppBundle = ALTApplication(fileURL: destinationURL) else {
-            throw OperationError.missingAppBundle(reason: "Could not load staged app bundle at '\(destinationURL.lastPathComponent)'")
+            throw OperationError.missingAppBundle(reason: "无法加载暂存应用包：'\(destinationURL.lastPathComponent)'")
         }
         
         self.context.targetAppBundle = stagedAppBundle

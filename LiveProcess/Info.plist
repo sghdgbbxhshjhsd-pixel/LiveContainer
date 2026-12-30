@@ -89,9 +89,9 @@
         <string>_stikpairprobe._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>
@@ -111,7 +111,7 @@
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>The guest app is requesting for this permission.</string>
+	<string>访客应用正在请求此权限。</string>
 	<key>SBAppUsesLocalNotifications</key>
 	<integer>1</integer>
 	<key>UIApplicationSceneManifest</key>

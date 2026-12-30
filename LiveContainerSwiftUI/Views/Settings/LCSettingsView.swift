@@ -609,14 +609,14 @@ struct LCSettingsView: View {
                         errorInfo = "lc.settings.importCertFromBuiltinSideStore.certNotFounndErr".loc
                         errorShow = true
                     } else {
-                        errorInfo = "Keychain read error: \(status)"
+                        errorInfo = "钥匙串读取错误：\(status)"
                         errorShow = true
                     }
                     return
                 }
                 
                 guard let data = item as? Data else {
-                    errorInfo = "Failed to decode certificate data"
+                    errorInfo = "解码证书数据失败"
                     errorShow = true
                     return
                 }
@@ -653,7 +653,7 @@ struct LCSettingsView: View {
         }
         
         guard let url = URL(string: "\(storeScheme.lowercased())://certificate?callback_template=livecontainer%3A%2F%2Fcertificate%3Fcert%3D%24%28BASE64_CERT%29%26password%3D%24%28PASSWORD%29") else {
-            errorInfo = "Failed to initialize certificate import URL."
+            errorInfo = "初始化证书导入 URL 失败。"
             errorShow = true
             return
         }

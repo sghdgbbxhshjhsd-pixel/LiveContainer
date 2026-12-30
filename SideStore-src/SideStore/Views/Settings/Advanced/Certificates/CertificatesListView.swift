@@ -118,7 +118,7 @@ private struct CertGroupHeaderView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(headerTitle)
+            Text(NSLocalizedString(headerTitle, comment: ""))
             Spacer()
             #if !os(tvOS)
             Menu {

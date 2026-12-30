@@ -61,7 +61,7 @@ struct AppPermissionsCard<Permission: AppPermissionProtocol>: View
     }
     
     var body: some View {
-        let title = Text(title)
+        let title = Text(NSLocalizedString(title, comment: ""))
             .font(.title3)
             .bold()
             .minimumScaleFactor(0.1) // Avoid clipping during matchedGeometryEffect animation.
@@ -83,7 +83,7 @@ struct AppPermissionsCard<Permission: AppPermissionProtocol>: View
                 }
                 
                 VStack(spacing: 20) {
-                    Text(description)
+                    Text(NSLocalizedString(description, comment: ""))
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                     
@@ -256,14 +256,14 @@ struct AppPermissionsCard_Previews: PreviewProvider
         
         return ForEach(1...8, id: \.self) { index in
                 AppPermissionsCard(title: "Privacy",
-                                   description: "Delta may request access to the following:",
+                                   description: "Delta 可能请求访问以下内容：",
                                    tintColor: tintColor,
                                    permissions: Array(appPermissions.prefix(index)))
                     .frame(width: 350)
                     .previewLayout(.sizeThatFits)
 
                 AppPermissionsCard(title: "Privacy",
-                                   description: "Delta may request access to the following:",
+                                   description: "Delta 可能请求访问以下内容：",
                                    tintColor: tintColor,
                                    permissions: Array(appPermissions.prefix(index)),
                                    selectedPermission: appPermissions.first)

@@ -203,7 +203,7 @@ class DeveloperServicesViewModel: ObservableObject {
 
     func updateProfile(_ profile: ALTListedProvisioningProfile, name: String, appIDId: String, certificateIDs: [String], deviceIDs: [String], type: ALTProfileType? = nil, presentingViewController: UIViewController? = nil) async -> Bool {
         guard let profileID = profile.identifier else {
-            self.errorMessage = "Profile identifier missing"
+            self.errorMessage = "缺少描述文件标识符"
             return false
         }
         self.isActionLoading = true
@@ -239,7 +239,7 @@ class DeveloperServicesViewModel: ObservableObject {
 
     func downloadProfile(profile: ALTListedProvisioningProfile) async -> ALTProvisioningProfile? {
         guard let profileID = profile.identifier else {
-            self.errorMessage = "Profile identifier missing"
+            self.errorMessage = "缺少描述文件标识符"
             return nil
         }
         self.isActionLoading = true
@@ -256,7 +256,7 @@ class DeveloperServicesViewModel: ObservableObject {
 
     func deleteProfile(_ profile: ALTListedProvisioningProfile, presentingViewController: UIViewController? = nil) async -> Bool {
         guard let profileID = profile.identifier else {
-            self.errorMessage = "Profile identifier is missing"
+            self.errorMessage = "缺少描述文件标识符"
             return false
         }
         self.isActionLoading = true
@@ -264,7 +264,7 @@ class DeveloperServicesViewModel: ObservableObject {
         do {
             _ = try await DeveloperPortalProxy.shared.deleteProvisioningProfile(profileID: profileID)
             self.profiles.removeAll { $0.uuid == profile.uuid }
-            self.showToastMessage("Deleted profile '\(profile.name)'")
+            self.showToastMessage("已删除描述文件“\(profile.name)”")
             return true
         } catch {
             debugLog("[DeveloperServices] deleteProfile failed: \(error)")

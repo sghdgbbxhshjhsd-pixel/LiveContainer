@@ -110,7 +110,7 @@ struct ProfileManagementView: View {
                             }
                             .padding(.vertical, 8)
                         } else {
-                            Text(searchText.isEmpty ? "No provisioning profiles installed. Tap '+' to import or pull to refresh." : "No matching provisioning profiles found.")
+                            Text(searchText.isEmpty ? NSLocalizedString("No provisioning profiles installed. Tap '+' to import or pull to refresh.", comment: "") : NSLocalizedString("No matching provisioning profiles found.", comment: ""))
                                 .foregroundColor(.secondary)
                                 .font(.subheadline)
                         }
@@ -181,7 +181,7 @@ struct ProfileManagementView: View {
             if let message = viewModel.toastMessage {
                 VStack {
                     Spacer()
-                    Text(message)
+                    Text(NSLocalizedString(message, comment: ""))
                         .font(.footnote)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
@@ -225,7 +225,7 @@ struct ProfileManagementView: View {
                 defer { url.stopAccessingSecurityScopedResource() }
                 handleFileSelected(at: url)
             case .failure(let error):
-                viewModel.showToast("Import canceled: \(error.localizedDescription)")
+                viewModel.showToast("已取消导入：\(error.localizedDescription)")
             }
         }
         .sheet(isPresented: Binding<Bool>(
@@ -317,7 +317,7 @@ struct ProfileManagementView: View {
         .alert("Error", isPresented: $viewModel.showErrorAlert) {
             SwiftUI.Button("OK", role: .cancel) { viewModel.errorMessage = nil }
         } message: {
-            Text(viewModel.errorMessage ?? "An unknown error occurred.")
+            Text(NSLocalizedString(viewModel.errorMessage ?? "An unknown error occurred.", comment: ""))
         }
         .confirmationDialog("Add Provisioning Profile", isPresented: $showAddOptions, titleVisibility: .visible) {
             SwiftUI.Button("Import from Files") {
@@ -354,7 +354,7 @@ struct ProfileManagementView: View {
             let analysis = ProfileManager.shared.analyzeCertificates(for: profile)
             self.pendingImport = PendingProfileImport(profile: profile, analysis: analysis)
         } catch {
-            viewModel.showToast("Invalid provisioning profile: \(error.localizedDescription)")
+            viewModel.showToast("描述文件无效：\(error.localizedDescription)")
         }
     }
 
@@ -362,9 +362,9 @@ struct ProfileManagementView: View {
         do {
             _ = try ProfileManager.shared.importProfile(data: profile.data)
             viewModel.loadProfiles(isPullToRefresh: false)
-            viewModel.showToast("Imported '\(profile.name)' successfully")
+            viewModel.showToast("已成功导入“\(profile.name)”")
         } catch {
-            viewModel.showToast("Failed to import profile: \(error.localizedDescription)")
+            viewModel.showToast("导入描述文件失败：\(error.localizedDescription)")
         }
     }
 
