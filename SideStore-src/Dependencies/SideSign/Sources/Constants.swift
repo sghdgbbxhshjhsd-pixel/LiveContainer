@@ -131,8 +131,11 @@ public enum Constants {
     }
 
     public enum Anisette {
-        public static let defaultClientInfo     = AnisetteConstants.defaultClientInfo
-        public static let defaultUserAgent      = AnisetteConstants.defaultUserAgent
+        // 旧版组合：AnisetteKit 默认 macOS 26.6 新版 Client-Info/UA 会让
+        // Apple 配给 SPIM 端点回 503，须与 GrandSlam 旧 UA 对齐。
+        public static let defaultClientInfo     = "<MacBookPro18,3> <Mac OS X;10.15.7;19H15> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+        public static let defaultUserAgent      = "AuthKit/1 (Macintosh; OS X 10.15.7; 19H15) (com.apple.akd/1.0)"
+        public static let defaultXcodeVersion   = "12.0 (12A7209)"
 
         public enum URLs {
             public static let grandSlamLookup   = AnisetteConstants.URLs.grandSlamLookup

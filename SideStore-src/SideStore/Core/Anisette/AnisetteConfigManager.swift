@@ -138,8 +138,12 @@ public actor AnisetteConfigManager {
             return config
         }()
 
-        let resolvedClientInfo   = (udClientInfo?.isEmpty == false ? udClientInfo : fileConfig?.clientInfo) ?? AppConstants.Anisette.defaultClientInfo
-        let resolvedUserAgent    = (udUserAgent?.isEmpty == false ? udUserAgent : fileConfig?.userAgent) ?? AppConstants.Anisette.defaultUserAgent
+        // 已保存的服务器覆盖值常带新版 macOS（26/27）Client-Info/UA，
+        // 会让 SPIM 配给 503；读时强制对齐旧版组合，不动用户文件。
+        let rawClientInfo   = (udClientInfo?.isEmpty == false ? udClientInfo : fileConfig?.clientInfo) ?? AppConstants.Anisette.defaultClientInfo
+        let rawUserAgent    = (udUserAgent?.isEmpty == false ? udUserAgent : fileConfig?.userAgent) ?? AppConstants.Anisette.defaultUserAgent
+        let resolvedClientInfo   = Self.isNewMacOSIdentity(rawClientInfo) ? AppConstants.Anisette.defaultClientInfo : rawClientInfo
+        let resolvedUserAgent    = Self.isNewMacOSIdentity(rawUserAgent) ? AppConstants.Anisette.defaultUserAgent : rawUserAgent
         let resolvedDeviceID     = (udDeviceID?.isEmpty == false ? udDeviceID : fileConfig?.customDeviceID)
         let resolvedLocalUserID  = (udLocalUserID?.isEmpty == false ? udLocalUserID : fileConfig?.customLocalUserID)
         let resolvedLocale       = (udLocale?.isEmpty == false ? udLocale : fileConfig?.customLocale)
@@ -176,7 +180,18 @@ public actor AnisetteConfigManager {
     }
 
     public func resolvedXcodeVersion() async -> String {
-        return loadConfig().customXcodeVersion ?? "26.0 (26A242)"
+        // 与旧 UA 对齐：X-Xcode-Version 26.x 同样触发 503。
+        if let custom = loadConfig().customXcodeVersion, !custom.isEmpty,
+           !Self.isNewMacOSIdentity(custom) {
+            return custom
+        }
+        return "12.0 (12A7209)"
+    }
+
+    /// 新版 macOS/Xcode 身份判定（26 及以上），这类组合会被 Apple 503。
+    static func isNewMacOSIdentity(_ value: String) -> Bool {
+        value.range(of: #"(macOS|OS X|Xcode)[;/ ]+2[6-9]"#, options: .regularExpression) != nil
+            || value.hasPrefix("26.") || value.hasPrefix("27.")
     }
     
     public func saveConfig(_ config: AnisetteConfig) {
