@@ -128,7 +128,7 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
             if self.isCancelled { throw OperationError.cancelled }
             
             do {
-                let (account, session) = try await self.signIn(appleID: appleID, password: password)
+                let (account, session) = try await self.signInWithRetry(appleID: appleID, password: password)
                 self.debugLog("[SignInOperation] authenticationLoop: signIn succeeded.")
                 
                 await handler.handleSignInResult(.success((account, session)))
@@ -142,6 +142,35 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         }
     }
     
+    /// 登录被 -29004（anisette 身份被拒）时，清掉身份换新重试。
+    /// 最多 3 次尝试、间隔 5 秒，避免连试触发 Apple 限流。
+    private func signInWithRetry(appleID: String, password: String) async throws -> (ALTAccount, ALTAppleAPISession) {
+        let maxAttempts = 3
+        var attempt = 0
+        while true {
+            attempt += 1
+            do {
+                return try await self.signIn(appleID: appleID, password: password)
+            } catch {
+                guard Self.isIdentityRejected(error), attempt < maxAttempts, !self.isCancelled else {
+                    throw error
+                }
+                self.debugLog("[SignInOperation] Sign-in rejected with -29004 (attempt \(attempt)/\(maxAttempts)). Resetting anisette identity and retrying in 5s...")
+                await AnisetteConfigManager.shared.resetIdentity()
+                try await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+    }
+
+    private static func isIdentityRejected(_ error: Error) -> Bool {
+        if let serverError = error as? ServerError,
+           case .underlyingError(let code, _) = serverError {
+            return code == -29004
+        }
+        // 错误可能被上层包装，退回文本匹配
+        return "\(error)".contains("-29004") || error.localizedDescription.contains("-29004")
+    }
+
     private func signIn(appleID: String, password: String) async throws -> (ALTAccount, ALTAppleAPISession) {
         self.appleIDEmailAddress = appleID
         

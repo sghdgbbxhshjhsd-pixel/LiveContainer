@@ -12,16 +12,21 @@ import AnisetteKit
 public enum Constants {
     // https://gsa.apple.com/grandslam/GsService2
     public enum GrandSlam {
-        public static let service        = "iCloud"
-        public static let headerVersion  = "1.0.1"
-        public static let authApp        = "com.apple.gs.xcode.auth"
-        public static let userAgent      = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.dt.Xcode/26.0)"
+        public static let service              = "iCloud"
+        public static let headerVersion        = "1.0.1"
+        public static let authApp              = "com.apple.gs.xcode.auth"
+        public static let clientAppName        = "Xcode"
+        public static let clientBundleID       = "com.apple.dt.Xcode"
+        public static let fallbackSerialNumber = "C02000000000"
+        // 旧版 macOS/Xcode 组合：新版 UA（OS X 26.6 / Xcode/26.0）会让
+        // GrandSlam 回 HTML 503，旧版组合可正常登录。
+        public static let userAgent            = "AuthKit/1 (Macintosh; OS X 10.15.7; 19H15) (com.apple.dt.Xcode/12.0)"
     }
 
     // https://idmsa.apple.com/appleauth/auth/devices
     public enum AppleAuth {
         public static let appIDKey   = "ba2ec180e6ca6e6c6a542255453b24d6e6e5b2be0cc48bc1b0d8ad64cfe0228f"
-        public static let userAgent  = "AuthKit/1 (Macintosh; OS X 26.6)"
+        public static let userAgent  = "AuthKit/1 (Macintosh; OS X 10.15.7; 19H15)"
     }
 
     // https://developerservices2.apple.com/services/

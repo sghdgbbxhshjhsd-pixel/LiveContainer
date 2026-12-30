@@ -56,6 +56,14 @@ public actor AnisetteConfigManager {
         set { Keychain.shared.adiPb = newValue }
     }
     
+    /// 清掉 anisette 身份（adi blob + identifier + 服务器头缓存），
+    /// 下次取 anisette 时会重新配给一个新身份。登录被 -29004 拒绝时用。
+    public func resetIdentity() {
+        anisetteAdiBlob = nil
+        anisetteIdentifier = nil
+        try? FileManager.default.removeItem(at: serverHeadersFileURL)
+    }
+
     public func resolveDeviceIdentifier() -> UUID {
         if let storedId = anisetteIdentifier, !storedId.isEmpty {
             if let parsed = UUID(uuidString: storedId) {
