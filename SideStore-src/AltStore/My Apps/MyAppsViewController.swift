@@ -65,6 +65,10 @@ class MyAppsViewController: UICollectionViewController
     private var pendingImportURL: URL?
     
     private var minimuxerStatusCheckTask: Task<Void, Never>?
+
+    // Current Anisette server status line (name + latency) in the active header.
+    private var anisetteStatusText: String?
+    private var anisetteProbeTask: Task<Void, Never>?
     
     // Cache
     private var cachedUpdateSizes = [String: CGSize]()
@@ -192,6 +196,8 @@ class MyAppsViewController: UICollectionViewController
         
         _viewDidAppear = true
 
+        self.probeCurrentAnisetteServer()
+
         if let pendingURL = self.pendingImportURL {
             self.pendingImportURL = nil
             self.presentImportDialog(for: pendingURL)
@@ -201,6 +207,57 @@ class MyAppsViewController: UICollectionViewController
     override func viewWillDisappear(_ animated: Bool)
     {
         super.viewWillDisappear(animated)
+    }
+
+    // Probe the currently selected Anisette server and show
+    // "name · latency" next to the active count in the section header.
+    private func probeCurrentAnisetteServer()
+    {
+        self.anisetteProbeTask?.cancel()
+
+        let address = UserDefaults.standard.menuAnisetteURL
+        guard !address.isEmpty else
+        {
+            self.anisetteStatusText = nil
+            self.updateAnisetteStatusHeader()
+            return
+        }
+
+        self.anisetteProbeTask = Task { [weak self] in
+            let servers = await AnisetteServersManager.shared.loadLocalServers()
+            let normalized = address.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            let name = servers.first(where: {
+                $0.address.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "/")) == normalized
+            })?.name ?? URL(string: address)?.host ?? address
+
+            await MainActor.run {
+                guard let self = self, !Task.isCancelled else { return }
+                self.anisetteStatusText = "✳ \(name) · \(NSLocalizedString("Testing...", comment: ""))"
+                self.updateAnisetteStatusHeader()
+            }
+
+            let result = await AnisetteLatencyProbe.probe(address)
+
+            await MainActor.run {
+                guard let self = self, !Task.isCancelled else { return }
+                switch result
+                {
+                case .online(let ms):
+                    self.anisetteStatusText = "✳ \(name) · \(ms)ms"
+                case .offline, .testing:
+                    self.anisetteStatusText = "✳ \(name) · \(NSLocalizedString("Offline", comment: ""))"
+                }
+                self.updateAnisetteStatusHeader()
+            }
+        }
+    }
+
+    private func updateAnisetteStatusHeader()
+    {
+        let indexPath = IndexPath(item: 0, section: Section.activeApps.rawValue)
+        guard let headerView = self.collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: indexPath) as? InstalledAppsCollectionHeaderView else { return }
+        headerView.statusLabel.text = self.anisetteStatusText
+        headerView.statusLabel.isHidden = (self.anisetteStatusText == nil)
     }
     
     private func findView(in view: UIView, where predicate: (UIView) -> Bool) -> UIView? {
@@ -1966,14 +2023,19 @@ extension MyAppsViewController
                 headerView.layoutMargins.left = self.view.layoutMargins.left
                 headerView.layoutMargins.right = self.view.layoutMargins.right
                 
+                // Status line style: "已激活 · N" plus current server latency.
+                headerView.textLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+                headerView.textLabel.textColor = .secondaryLabel
                 if UserDefaults.standard.activeAppsLimit == nil || UserDefaults.standard.isAppLimitDisabled
                 {
-                    headerView.textLabel.text = NSLocalizedString("Installed", comment: "")
+                    headerView.textLabel.text = "\(NSLocalizedString("Installed", comment: "")) · \(self.activeAppsDataSource.itemCount)"
                 }
                 else
                 {
-                    headerView.textLabel.text = NSLocalizedString("Active", comment: "")
+                    headerView.textLabel.text = "\(NSLocalizedString("Active", comment: "")) · \(self.activeAppsDataSource.itemCount)"
                 }
+                headerView.statusLabel.text = self.anisetteStatusText
+                headerView.statusLabel.isHidden = (self.anisetteStatusText == nil)
                 
                 headerView.button.isIndicatingActivity = false
                 headerView.button.activityIndicatorView.color = .altPrimary
@@ -2004,7 +2066,11 @@ extension MyAppsViewController
                 headerView.layoutMargins.left = self.view.layoutMargins.left
                 headerView.layoutMargins.right = self.view.layoutMargins.right
                 
+                headerView.textLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+                headerView.textLabel.textColor = .label
                 headerView.textLabel.text = NSLocalizedString("Inactive", comment: "")
+                headerView.statusLabel.text = nil
+                headerView.statusLabel.isHidden = true
                 headerView.button.setTitle(nil, for: .normal)
                 headerView.button.setImage(UIImage(systemName: "questionmark.circle"), for: .normal)
                 headerView.button.addTarget(self, action: #selector(MyAppsViewController.presentInactiveAppsAlert), for: .primaryActionTriggered)

@@ -24,8 +24,8 @@ extension PillButton
 
     enum DisplayState
     {
-        case active(title: String, daysRemaining: Int)
-        case crossSigned(title: String, daysRemaining: Int)
+        case active(title: String, timeRemaining: TimeInterval)
+        case crossSigned(title: String, timeRemaining: TimeInterval)
         case expired
         case revoked
     }
@@ -249,23 +249,35 @@ extension PillButton {
         } else if isExpired || installedApp.certificateStatus == .expired {
             self.setDisplayState(.expired)
         } else {
+            // Precise countdown to the minute, e.g. "6天21小时22分钟".
             let formatter = DateComponentsFormatter()
             formatter.unitsStyle = .full
             formatter.allowedUnits = [.day, .hour, .minute]
-            formatter.maximumUnitCount = 1
+            formatter.maximumUnitCount = 3
+            formatter.zeroFormattingBehavior = .dropAll
             let title = formatter.string(from: currentDate, to: expirationDate) ?? ""
-            let days = Calendar.current.dateComponents([.day], from: currentDate, to: expirationDate).day ?? 0
-            
+            let remaining = expirationDate.timeIntervalSince(currentDate)
+
             if case .valid(let isCrossSigned) = installedApp.certificateStatus, isCrossSigned {
-                self.setDisplayState(.crossSigned(title: title, daysRemaining: days))
+                self.setDisplayState(.crossSigned(title: title, timeRemaining: remaining))
             } else {
-                self.setDisplayState(.active(title: title, daysRemaining: days))
+                self.setDisplayState(.active(title: title, timeRemaining: remaining))
             }
+        }
+    }
+
+    // Green normally, orange under a day, red under half a day.
+    static func countdownColor(timeRemaining: TimeInterval) -> UIColor {
+        switch timeRemaining {
+        case ..<(12 * 60 * 60): return .refreshRed
+        case ..<(24 * 60 * 60): return .refreshOrange
+        default: return .refreshGreen
         }
     }
 
     func resetDisplayState() {
         // verboseLog("[PillButton] resetDisplayState called")
+        self.fontSize = nil
         self.countdownDate = nil
         self.borderColor = nil
         self.borderWidth = 0
@@ -278,6 +290,7 @@ extension PillButton {
         // verboseLog("[PillButton] setDisplayState called: \(state)")
         switch state {
         case .revoked:
+            self.fontSize = nil
             self.countdownDate = nil
             self.tintColor = .refreshRed
             self.borderColor = nil
@@ -285,35 +298,26 @@ extension PillButton {
             self.setTitle(NSLocalizedString("REVOKED", comment: ""), for: .normal)
             
         case .expired:
+            self.fontSize = nil
             self.countdownDate = nil
             self.tintColor = .refreshRed
             self.borderColor = nil
             self.borderWidth = 0
             self.setTitle(NSLocalizedString("EXPIRED", comment: ""), for: .normal)
             
-        case .active(let title, let daysRemaining):
+        case .active(let title, let timeRemaining):
             self.setTitle(title.uppercased(), for: .normal)
             self.borderColor = nil
             self.borderWidth = 0
-            
-            switch daysRemaining {
-            case 2...3: self.tintColor = .refreshOrange
-            case 4...5: self.tintColor = .refreshYellow
-            case 6...: self.tintColor = .refreshGreen
-            default: self.tintColor = .refreshRed
-            }
-            
-        case .crossSigned(let title, let daysRemaining):
+            self.fontSize = title.count > 8 ? 12 : nil
+            self.tintColor = Self.countdownColor(timeRemaining: timeRemaining)
+
+        case .crossSigned(let title, let timeRemaining):
             self.setTitle(title.uppercased(), for: .normal)
             self.borderColor = .systemBlue
             self.borderWidth = 2.0
-            
-            switch daysRemaining {
-            case 2...3: self.tintColor = .refreshOrange
-            case 4...5: self.tintColor = .refreshYellow
-            case 6...: self.tintColor = .refreshGreen
-            default: self.tintColor = .refreshRed
-            }
+            self.fontSize = title.count > 8 ? 12 : nil
+            self.tintColor = Self.countdownColor(timeRemaining: timeRemaining)
         }
         self.update()
     }

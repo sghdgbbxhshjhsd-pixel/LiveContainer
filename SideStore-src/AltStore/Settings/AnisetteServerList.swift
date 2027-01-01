@@ -46,6 +46,33 @@ enum AnisetteLatency: Equatable {
     case offline
 }
 
+// Shared latency probe: HTTPS GET to the server root, any HTTP response
+// counts as online. Used by the server list badges and the My Apps
+// status line; reachability only, not proof Apple accepts the server.
+enum AnisetteLatencyProbe {
+    static func probe(_ address: String) async -> AnisetteLatency {
+        guard let url = URL(string: address) else { return .offline }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 6
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 6
+        config.timeoutIntervalForResource = 6
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
+        let start = Date()
+        do {
+            let (_, response) = try await session.data(for: request)
+            guard response is HTTPURLResponse else { return .offline }
+            let ms = Int(Date().timeIntervalSince(start) * 1000)
+            return .online(ms)
+        } catch {
+            return .offline
+        }
+    }
+}
+
 final class AnisetteViewModel: ObservableObject {
     static let defaultSource = AnisetteServersManager.defaultSource
 
@@ -207,7 +234,7 @@ final class AnisetteViewModel: ObservableObject {
             await withTaskGroup(of: (String, AnisetteLatency).self) { group in
                 for address in addresses {
                     group.addTask {
-                        (address, await Self.probe(address))
+                        (address, await AnisetteLatencyProbe.probe(address))
                     }
                 }
                 for await (address, result) in group {
@@ -215,28 +242,6 @@ final class AnisetteViewModel: ObservableObject {
                     await MainActor.run { self.latencies[address] = result }
                 }
             }
-        }
-    }
-
-    private static func probe(_ address: String) async -> AnisetteLatency {
-        guard let url = URL(string: address) else { return .offline }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
-        request.timeoutInterval = 6
-        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 6
-        config.timeoutIntervalForResource = 6
-        let session = URLSession(configuration: config)
-        defer { session.invalidateAndCancel() }
-        let start = Date()
-        do {
-            let (_, response) = try await session.data(for: request)
-            guard response is HTTPURLResponse else { return .offline }
-            let ms = Int(Date().timeIntervalSince(start) * 1000)
-            return .online(ms)
-        } catch {
-            return .offline
         }
     }
 

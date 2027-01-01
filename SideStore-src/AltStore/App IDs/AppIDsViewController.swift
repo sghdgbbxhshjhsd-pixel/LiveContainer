@@ -118,10 +118,13 @@ private extension AppIDsViewController
                 formatter.includesApproximationPhrase = false
                 formatter.includesTimeRemainingPhrase = false
                 formatter.allowedUnits = [.minute, .hour, .day]
-                formatter.maximumUnitCount = 1
+                formatter.maximumUnitCount = 3
+                formatter.zeroFormattingBehavior = .dropAll
 
                 let timeInterval = formatter.string(from: currentDate, to: expirationDate)
                 let timeIntervalText = timeInterval ?? NSLocalizedString("Unknown", comment: "")
+                cell.bannerView.button.fontSize = timeIntervalText.count > 8 ? 12 : nil
+                cell.bannerView.button.tintColor = PillButton.countdownColor(timeRemaining: expirationDate.timeIntervalSince(currentDate))
                 cell.bannerView.button.setTitle(timeIntervalText.uppercased(), for: .normal)
                 
                 attributedAccessibilityLabel.mutableString.append(timeIntervalText)
