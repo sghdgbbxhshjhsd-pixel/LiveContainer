@@ -69,6 +69,11 @@ class MyAppsViewController: UICollectionViewController
     // Current Anisette server status line (name + latency) in the active header.
     private var anisetteStatusText: String?
     private var anisetteProbeTask: Task<Void, Never>?
+
+    // Keeps the expiry countdown ticking and re-probes server latency
+    // while this page is visible.
+    private var countdownTimer: Timer?
+    private var countdownTickCount = 0
     
     // Cache
     private var cachedUpdateSizes = [String: CGSize]()
@@ -197,6 +202,7 @@ class MyAppsViewController: UICollectionViewController
         _viewDidAppear = true
 
         self.probeCurrentAnisetteServer()
+        self.startCountdownTimer()
 
         if let pendingURL = self.pendingImportURL {
             self.pendingImportURL = nil
@@ -207,6 +213,45 @@ class MyAppsViewController: UICollectionViewController
     override func viewWillDisappear(_ animated: Bool)
     {
         super.viewWillDisappear(animated)
+        self.stopCountdownTimer()
+    }
+
+    // Refresh the expiry countdown every 30 seconds so the minute
+    // display keeps moving; re-probe server latency every other tick.
+    private func startCountdownTimer()
+    {
+        self.stopCountdownTimer()
+        self.countdownTickCount = 0
+        let timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            guard let self = self, self.view.window != nil else { return }
+            self.countdownTickCount += 1
+            self.refreshVisibleCountdowns()
+            if self.countdownTickCount % 2 == 0
+            {
+                self.probeCurrentAnisetteServer()
+            }
+        }
+        timer.tolerance = 5
+        self.countdownTimer = timer
+    }
+
+    private func stopCountdownTimer()
+    {
+        self.countdownTimer?.invalidate()
+        self.countdownTimer = nil
+    }
+
+    private func refreshVisibleCountdowns()
+    {
+        // Don't fight an in-progress drag or refresh animation.
+        guard !self.collectionView.isDragging, !self.isRefreshingAllApps else { return }
+        let indexPaths = self.collectionView.indexPathsForVisibleItems.filter {
+            $0.section == Section.activeApps.rawValue || $0.section == Section.inactiveApps.rawValue
+        }
+        guard !indexPaths.isEmpty else { return }
+        UIView.performWithoutAnimation {
+            self.collectionView.reloadItems(at: indexPaths)
+        }
     }
 
     // Probe the currently selected Anisette server and show
@@ -1863,6 +1908,8 @@ private extension MyAppsViewController
     #if !os(tvOS)
     @objc func checkForUpdates(_ sender: UIRefreshControl)
     {
+        self.probeCurrentAnisetteServer()
+        self.refreshVisibleCountdowns()
         self.performCheckForUpdates {
             sender.endRefreshing()
         }

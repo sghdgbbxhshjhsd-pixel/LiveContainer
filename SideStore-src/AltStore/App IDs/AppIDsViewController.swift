@@ -28,6 +28,9 @@ final class AppIDsViewController: UICollectionViewController
         }
     }
     private var doneBarButtonItem: UIBarButtonItem?
+
+    // Keeps the expiry countdown ticking while this page is visible.
+    private var countdownTimer: Timer?
     
     private weak var footerView: TextCollectionReusableView?
     
@@ -36,6 +39,8 @@ final class AppIDsViewController: UICollectionViewController
     override func viewWillDisappear(_ animated: Bool)
     {
         super.viewWillDisappear(animated)
+        self.countdownTimer?.invalidate()
+        self.countdownTimer = nil
         NotificationCenter.default.post(name: AppIDsViewController.didDismissNotification, object: self)
     }
     
@@ -58,11 +63,24 @@ final class AppIDsViewController: UICollectionViewController
         super.viewWillAppear(animated)
         
         self.updateActiveTeam()
-        
+
         if !self.didInitialFetch
         {
             self.fetchAppIDs()
         }
+
+        // Refresh the expiry countdown every 30 seconds.
+        self.countdownTimer?.invalidate()
+        let timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            guard let self = self, self.view.window != nil, !self.collectionView.isDragging else { return }
+            let indexPaths = self.collectionView.indexPathsForVisibleItems
+            guard !indexPaths.isEmpty else { return }
+            UIView.performWithoutAnimation {
+                self.collectionView.reloadItems(at: indexPaths)
+            }
+        }
+        timer.tolerance = 5
+        self.countdownTimer = timer
     }
 }
 
